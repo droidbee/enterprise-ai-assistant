@@ -1,7 +1,11 @@
+from pathlib import Path
+from llm.llm_client import LLMClient
+from llm.prompt_builder import PromptBuilder
 from loaders.pdf_loader import PDFLoader
 from chunkers.text_chunker import TextChunker
 from embeddings.embedding_generator import EmbeddingGenerator
 from models.embedded_chunk import EmbeddedChunk
+from retrieval.context_builder import ContextBuilder
 from vectorstore.faiss_store import FaissStore
 
 
@@ -17,12 +21,30 @@ class RAGPipeline:
     - Retrieve relevant chunks for a user query
     """
 
-    def __init__(self, document_path: str):
+    def __init__(self, document_path: str,index_directory: str="data/indexes"):
         self.loader = PDFLoader()
         self.chunker = TextChunker()
         self.embedding_generator = EmbeddingGenerator()
         self.vector_store = FaissStore()
-        self._build_index(document_path)
+        self.context_builder = ContextBuilder()
+        self.prompt_builder = PromptBuilder()
+        self.llm_client = LLMClient()
+
+        document_name = Path(document_path).stem
+        self.index_path = Path(index_directory) / f"{document_name}.index"
+        self.metadata_path = Path(index_directory) / f"{document_name}.pkl"
+
+        if Path(self.index_path).exists() and Path(self.metadata_path).exists():
+            print(f"Loading existing index from {self.index_path} and {self.metadata_path}")
+            self.vector_store.load(str(self.index_path), str(self.metadata_path))
+        else:
+            print(f"No knowledge base found")
+            print(f"Building new index from {document_path}...")
+            self._build_index(document_path)
+            self.vector_store.save(str(self.index_path), str(self.metadata_path))
+            print(f"Knowledge base saved to {self.index_path} and {self.metadata_path}")
+
+        
 
     def _build_index(self, document_path: str):
         """
@@ -66,3 +88,18 @@ class RAGPipeline:
 
         query_embedding = self.embedding_generator.generate_query_embedding(question)
         return self.vector_store.search(query_embedding, top_k)
+
+    def ask(self, question: str,debug: bool = False) -> str:
+        """
+        Asks the RAG pipeline a question and returns the answer.
+        """
+        relevant_chunks = self.retrieve(question)
+        context = self.context_builder.build(relevant_chunks)
+        prompt = self.prompt_builder.build(question, context)
+        answer= self.llm_client.generate_response(prompt)
+        if debug:
+            print("\nRetrieved Context")
+            print("=" * 80)
+            print(context)
+            print("=" * 80)
+        return answer

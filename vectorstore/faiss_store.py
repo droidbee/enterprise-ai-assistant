@@ -1,3 +1,5 @@
+from pathlib import Path
+import pickle
 from models.embedded_chunk import EmbeddedChunk
 import numpy as np
 import faiss
@@ -26,5 +28,33 @@ class FaissStore:
         query_vector=query_embedding.reshape(1,-1)
         scores, indices = self.index.search(query_vector, top_k)
         return [self.embedded_chunks[index] for index in indices[0]]
+
+    
+    def save(self, index_path: str,metadata_path: str):
+        """
+        Save the index and metadata to disk.
+
+        Args:
+        index_path: The path to save the index.
+        metadata_path: The path to save the metadata.
+        """
+        if self.index is None:
+            raise ValueError("Index not created. Call create_index() first.")
+        Path(index_path).parent.mkdir(parents=True, exist_ok=True)
+        faiss.write_index(self.index, str(index_path))
+        with open(metadata_path, "wb") as file:
+            pickle.dump(self.embedded_chunks, file)
+
+    def load(self, index_path: str,metadata_path: str):
+        """
+        Load the index and metadata from disk.
+
+        Args:
+        index_path: The path to load the index.
+        metadata_path: The path to load the metadata.
+        """
+        self.index = faiss.read_index(str(index_path))
+        with open(metadata_path, "rb") as file:
+            self.embedded_chunks = pickle.load(file)
 
     

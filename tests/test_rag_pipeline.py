@@ -1,7 +1,7 @@
 from chains.rag_pipeline import RAGPipeline
 
 def main():
-    rag_pipeline = RAGPipeline("data/documents/EmployeeHandBook.pdf")
+    rag_pipeline = RAGPipeline( document_path="data/documents/EmployeeHandBook.pdf",index_directory="data/indexes")
    
     
     while True:
