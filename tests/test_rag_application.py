@@ -5,7 +5,7 @@ def main():
     """
     Main function to test the RAG application.
     """
-    rag_pipeline = RAGPipeline("data/documents/HR_Policy.pdf")
+    rag_pipeline = RAGPipeline("data/documents")
     while True:
         print()
 
@@ -16,11 +16,24 @@ def main():
 
         print("\nThinking...\n")
 
-        answer = rag_pipeline.ask(question)
+        response = rag_pipeline.ask(question)
 
         print("=" * 80)
-        print(answer)
+        print(response.answer)
+      
+        seen = set()
+        if response.retrieved_results:
+              print(f"\nRetrieved Documents:\n")
+              for result in response.retrieved_results:
+                    key = (result.chunk.source, result.chunk.page_number)
+                    if key not in seen:
+                        print(
+                            f"{result.chunk.source}, \nPage: {result.chunk.page_number} \nScore: {result.score}"
+                        )
+                        seen.add(key)
+       
         print("=" * 80)
+
 
 if __name__ == "__main__":
     main()

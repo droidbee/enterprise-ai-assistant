@@ -4,6 +4,8 @@ from models.embedded_chunk import EmbeddedChunk
 import numpy as np
 import faiss
 
+from models.retrieval_result import RetrievalResult
+
 
 class FaissStore:
     """
@@ -19,17 +21,23 @@ class FaissStore:
         vectors = [chunk.embedding for chunk in embedded_chunks]
         vectors = np.array(vectors,dtype=np.float32)
         dimension = vectors.shape[1]
-        self.index = faiss.IndexFlatL2(dimension)
+        self.index = faiss.IndexFlatIP(dimension)
         self.index.add(vectors)
 
-    def search(self, query_embedding: np.ndarray, top_k: int = 5)->list[EmbeddedChunk]:
+    def search(self, query_embedding: np.ndarray, top_k: int = 5)->list[RetrievalResult]:
         if self.index is None:
             raise ValueError("Index not created. Call create_index() first.")
         query_vector=query_embedding.reshape(1,-1)
         scores, indices = self.index.search(query_vector, top_k)
-        return [self.embedded_chunks[index] for index in indices[0]]
+        results=[]
 
-    
+        for score, index in zip(scores[0], indices[0]):
+            if index==-1:
+                continue
+            results.append(RetrievalResult(chunk=self.embedded_chunks[index], score=float(score)))
+
+        return results
+
     def save(self, index_path: str,metadata_path: str):
         """
         Save the index and metadata to disk.

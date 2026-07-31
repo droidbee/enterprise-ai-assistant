@@ -1,4 +1,5 @@
 from models.embedded_chunk import EmbeddedChunk
+from models.retrieval_result import RetrievalResult
 
 
 class ContextBuilder:
@@ -8,17 +9,17 @@ class ContextBuilder:
 
     def build(
         self,
-        chunks: list[EmbeddedChunk],
+        results: list[RetrievalResult],
     ) -> str:
 
         sections = []
 
-        for chunk in chunks:
+        for result in results:
 
             section = (
-                f"Source: {chunk.source}\n"
-                f"Page: {chunk.page_number}\n\n"
-                f"{chunk.text}"
+                f"Source: {result.chunk.source}\n"
+                f"Page: {result.chunk.page_number}\n\n"
+                f"{result.chunk.text}"
             )
 
             sections.append(section)
