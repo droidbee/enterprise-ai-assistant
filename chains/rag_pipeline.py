@@ -51,11 +51,11 @@ class RAGPipeline:
         else:
             print(f"No knowledge base found")
             print(f"Building new index from {document_path}...")
-            self._build_index(document_path)
+            self._build_knowledge_base(document_path)
             self.vector_store.save(str(self.index_path), str(self.metadata_path))
             print(f"Knowledge base saved to {self.index_path} and {self.metadata_path}")
 
-    def _build_index(self, document_directory: str):
+    def _build_knowledge_base(self, document_directory: str):
         """
         Builds the knowledge base from the supplied document.
         """

@@ -1,15 +1,12 @@
 from dataclasses import dataclass
 import numpy as np
 
+from models.document_chunk import DocumentChunk
+
+
 @dataclass
-class EmbeddedChunk:
+class EmbeddedChunk(DocumentChunk):
     """
-    Represents one chunk of text ready for embedding.
+    A document chunk with its embedding vector.
     """
-    chunk_id: str
-    source: str
-    source_path: str
-    page_number: int
-    text: str
-    character_count: int
     embedding: np.ndarray

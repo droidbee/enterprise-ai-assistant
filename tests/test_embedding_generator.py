@@ -8,7 +8,7 @@ def main():
     chunker = TextChunker()
     embedding_generator = EmbeddingGenerator()
 
-    pages = loader.load("data/documents/EmployeeHandBook.pdf")
+    pages = loader.load("data/documents/HR_Policy.pdf")
     chunks = chunker.chunk_pages(pages)
     embedded_chunks = embedding_generator.generate_embeddings(chunks)
 

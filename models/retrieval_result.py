@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from models.embedded_chunk import EmbeddedChunk
+from models.document_chunk import DocumentChunk
 
 
 @dataclass
@@ -9,5 +9,5 @@ class RetrievalResult:
 
     """
 
-    chunk: EmbeddedChunk
+    chunk: DocumentChunk
     score: float
