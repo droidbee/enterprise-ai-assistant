@@ -61,7 +61,7 @@ class HybridRetriever:
         return results
 
 
-        def _add_rrf_scores(
+    def _add_rrf_scores(
             self,
             results: list[RetrievalResult],
             fusion_scores: dict[str, float],
