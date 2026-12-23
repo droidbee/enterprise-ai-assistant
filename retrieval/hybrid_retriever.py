@@ -1,3 +1,4 @@
+
 from models.retrieval_result import RetrievalResult
 from retrieval.faiss_retriever import FaissRetriever
 from retrieval.bm25_retriever import BM25Retriever
@@ -6,7 +7,7 @@ from retrieval.bm25_retriever import BM25Retriever
 class HybridRetriever:
     """
     Combines semantic and keyword retrieval using
-    Reciprocal Rank Fusion.
+    Reciprocal Rank Fusion (RRF).
     """
 
     def __init__(
@@ -24,51 +25,70 @@ class HybridRetriever:
         query_embedding,
         query: str,
         top_k: int = 10,
-    ):
-        faiss_results = self.faiss.search(query_embedding=query_embedding, top_k=top_k)
-        
-        bm25_results = self.bm25.search(query=query, top_k=top_k)
+    ) -> list[RetrievalResult]:
 
-        fusion_scores={}
-        retrieval_results={}
-
-        self._add_rrf_scores(
-            faiss_results,
-            fusion_scores,
-            retrieval_results,
+        faiss_results = self.faiss.search(
+            query_embedding=query_embedding,
+            top_k=top_k,
         )
 
-        self._add_rrf_scores(
-            bm25_results,
-            fusion_scores,
-            retrieval_results,
+        bm25_results = self.bm25.search(
+            query=query,
+            top_k=top_k,
         )
 
-        ranked_chunks = sorted(fusion_scores.items(),key=lambda x: x[1],reverse=True)
+        fusion_scores: dict[str, float] = {}
+        chunks = {}
+
+        faiss_scores: dict[str, float] = {}
+        bm25_scores: dict[str, float] = {}
+
+        # Collect FAISS scores and contribute to RRF.
+        for rank, result in enumerate(faiss_results, start=1):
+            chunk_id = result.chunk.chunk_id
+
+            chunks[chunk_id] = result.chunk
+            faiss_scores[chunk_id] = result.faiss_score
+
+            fusion_scores[chunk_id] = (
+                fusion_scores.get(chunk_id, 0.0)
+                + 1.0 / (self.rrf_k + rank)
+            )
+
+        # Collect BM25 scores and contribute to RRF.
+        for rank, result in enumerate(bm25_results, start=1):
+            chunk_id = result.chunk.chunk_id
+
+            chunks[chunk_id] = result.chunk
+            bm25_scores[chunk_id] = result.bm25_score
+
+            fusion_scores[chunk_id] = (
+                fusion_scores.get(chunk_id, 0.0)
+                + 1.0 / (self.rrf_k + rank)
+            )
+
+        # Rank chunks by their combined RRF score.
+        ranked_chunks = sorted(
+            fusion_scores.items(),
+            key=lambda item: item[1],
+            reverse=True,
+        )
 
         results = []
 
-        for chunk_id,rrf_score in ranked_chunks[:top_k]:
-            result = retrieval_results[chunk_id]
-           
+        for chunk_id, rrf_score in ranked_chunks[:top_k]:
             results.append(
                 RetrievalResult(
-                    chunk=result.chunk,
-                    score=rrf_score,
+                    chunk=chunks[chunk_id],
+
+                    # Compatibility field: score represents
+                    # the final hybrid score in this result.
+                    
+
+                    faiss_score=faiss_scores.get(chunk_id),
+                    bm25_score=bm25_scores.get(chunk_id),
+                    rrf_score=rrf_score,
                 )
             )
 
         return results
-
-
-    def _add_rrf_scores(
-            self,
-            results: list[RetrievalResult],
-            fusion_scores: dict[str, float],
-            retrieval_results: dict[str, RetrievalResult],
-        ):
-            for rank, result in enumerate(results, start=1):
-                chunk_id = result.chunk.chunk_id
-                fusion_scores.setdefault(chunk_id, 0.0)
-                fusion_scores[chunk_id] += 1.0 / (self.rrf_k + rank)
-                retrieval_results.setdefault(chunk_id, result)

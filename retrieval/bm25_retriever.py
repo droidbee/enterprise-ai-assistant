@@ -38,5 +38,5 @@ class BM25Retriever:
             if score <= 0.0:
                 break;
             chunk = self.chunks[index]
-            results.append(RetrievalResult(chunk=chunk, score=float(score)))
+            results.append(RetrievalResult(chunk=chunk, bm25_score=float(score)))
         return results

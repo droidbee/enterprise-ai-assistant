@@ -10,4 +10,8 @@ class RetrievalResult:
     """
 
     chunk: DocumentChunk
-    score: float
+    
+    faiss_score: float | None = None
+    bm25_score: float | None = None
+    rrf_score: float | None = None
+    

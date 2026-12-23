@@ -34,7 +34,7 @@ class FaissStore:
         for score, index in zip(scores[0], indices[0]):
             if index==-1:
                 continue
-            results.append(RetrievalResult(chunk=self.embedded_chunks[index], score=float(score)))
+            results.append(RetrievalResult(chunk=self.embedded_chunks[index], faiss_score=float(score)))
 
         return results
 

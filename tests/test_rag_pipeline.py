@@ -14,8 +14,10 @@ def main():
         for i, result in enumerate(results, start=1):
             print(f"Result {i} :")
             print(f"Source : {result.chunk.source}")
-            #print(f"Text : {result.chunk.text[:500]}")
-            print(f"Score : {result.score:.3f}")
+            print(f"Text : {result.chunk.text[:500]}")
+            print(f"FAISS Score : {result.faiss_score:.3f}")
+            print(f"BM25 Score : {result.bm25_score:.3f}")
+            print(f"RRF Score : {result.rrf_score:.3f}")
             print("-" * 60)
 
 

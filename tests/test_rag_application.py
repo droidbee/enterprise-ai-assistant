@@ -28,7 +28,7 @@ def main():
                     key = (result.chunk.source, result.chunk.page_number)
                     if key not in seen:
                         print(
-                            f"{result.chunk.source}, \nPage: {result.chunk.page_number} \nScore: {result.score}"
+                            f"{result.chunk.source}, \nPage: {result.chunk.page_number} \nRRF Score: {result.rrf_score:3f}"
                         )
                         seen.add(key)
        
